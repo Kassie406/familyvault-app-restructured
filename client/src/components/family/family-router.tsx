@@ -53,10 +53,6 @@ import PhotosShared from '@/pages/photos-shared';
 import FamilyMeeting from '@/pages/family-meeting';
 import AuthCallback from '@/auth/AuthCallback';
 import UploadCenter from '@/pages/upload-center';
-import Inbox from '@/pages/inbox';
-import RemindersPage from '@/pages/family/reminders';
-import PropertyPage from '@/pages/family/property';
-import ReferralsPage from '@/pages/family/referrals';
 
 // Placeholder components for family portal pages
 function FamilyMembers() {
@@ -128,11 +124,10 @@ export default function FamilyRouter() {
         
         <Route path="/" component={withSidebarLayout(FamilyHome)} />
         <Route path="/family" component={withSidebarLayout(FamilyHome)} />
-        <Route path="/family/reminders" component={withSidebarLayout(() => <RemindersPage />)} />
         <Route path="/family/ids" component={withSidebarLayout(() => <FamilyIds />)} />
         <Route path="/family/ids/:memberId" component={withSidebarLayout(() => <FamilyMemberDetail />)} />
         <Route path="/family/finance" component={withSidebarLayout(() => <Finance />)} />
-        <Route path="/family/property" component={withSidebarLayout(() => <PropertyPage />)} />
+        <Route path="/family/property" component={withSidebarLayout(() => <Property />)} />
         <Route path="/family/passwords" component={withSidebarLayout(() => <FamilyPasswords />)} />
         <Route path="/family/passwords/manager/:managerId" component={withSidebarLayout(() => <ManagerDetailPage />)} />
         <Route path="/family/passwords/:id" component={withSidebarLayout(() => <FamilyPasswords />)} />
@@ -225,8 +220,8 @@ export default function FamilyRouter() {
         <Route path="/family/bereavement/memorial" component={withSidebarLayout(() => <BereavementSectionPage title="Memorial & Legacy" createTo="/family/bereavement/new/memorial" />)} />
         <Route path="/family/members" component={withSidebarLayout(FamilyMembers)} />
         <Route path="/family/documents" component={withSidebarLayout(FamilyDocuments)} />
-        <Route path="/family/inbox" component={withSidebarLayout(Inbox)} />
-        <Route path="/inbox" component={withSidebarLayout(Inbox)} />
+        <Route path="/family/inbox" component={withSidebarLayout(FamilyHome)} />
+        <Route path="/inbox" component={withSidebarLayout(FamilyHome)} />
         <Route path="/family/calendar" component={() => <CalendarPage />} />
         <Route path="/family/messages" component={withSidebarLayout(FamilyMessages)} />
         <Route path="/messages" component={() => <MessagesPage />} />
@@ -240,7 +235,6 @@ export default function FamilyRouter() {
         <Route path="/family/settings" component={withSidebarLayout(() => <FamilySettings />)} />
         <Route path="/family/api-management" component={withSidebarLayout(() => <ApiManagement />)} />
         <Route path="/family/approvals" component={withSidebarLayout(() => <ApprovalsPage />)} />
-        <Route path="/family/referrals" component={withSidebarLayout(() => <ReferralsPage />)} />
         <Route component={withSidebarLayout(FamilyHome)} />
       </Switch>
       

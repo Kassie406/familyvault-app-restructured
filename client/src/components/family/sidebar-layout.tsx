@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import {
@@ -8,7 +7,6 @@ import {
   AlertTriangle, FileText, Home as HouseIcon, Users as FamilyIcon, Leaf,
   Menu, X, ChevronLeft, ChevronRight
 } from 'lucide-react';
-import SimpleLeftSidebar from '../upload/SimpleLeftSidebar';
 
 interface SidebarLayoutProps {
   children: React.ReactNode;
@@ -46,8 +44,6 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
     if (location.startsWith('/family/when-someone-dies')) return 'when-someone-dies';
     return 'dashboard';
   });
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
-  const [documents, setDocuments] = useState([]);
 
   // Detect mobile screen size
   useEffect(() => {
@@ -78,19 +74,9 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isMobile, sidebarOpen]);
 
-  // Auto-collapse main menu when LeftSidebar opens
-  useEffect(() => {
-    if (isLeftSidebarOpen) {
-      setDesktopSidebarCollapsed(true);
-    } else {
-      // Auto-expand when LeftSidebar closes
-      setDesktopSidebarCollapsed(false);
-    }
-  }, [isLeftSidebarOpen]);
-
   const sidebarItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: HomeIcon, href: '/family', onClick: () => { setActiveSection('dashboard'); setDesktopSidebarCollapsed(false); } },
-    { id: 'inbox', label: 'Inbox', icon: Inbox, onClick: () => { setActiveSection('inbox'); setIsLeftSidebarOpen(true); } },
+    { id: 'dashboard', label: 'Dashboard', icon: HomeIcon, href: '/family' },
+    { id: 'inbox', label: 'Inbox', icon: Inbox, href: '/family/inbox' },
     { id: 'reminders', label: 'Reminders', icon: AlarmClock, href: '/family/reminders' },
     { id: 'family-ids', label: 'Family IDs', icon: Users, href: '/family/ids' },
     { id: 'finance', label: 'Finance', icon: DollarSign, href: '/family/finance' },
@@ -118,11 +104,11 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
     <div className="flex h-screen bg-[var(--bg-900)]">
       {/* Mobile Header */}
       {isMobile && (
-        <div className="fixed top-0 left-0 right-0 z-40 bg-[var(--bg-850)] border-b border-[var(--line-700)] p-4 pointer-events-auto">
+        <div className="fixed top-0 left-0 right-0 z-50 bg-[var(--bg-850)] border-b border-[var(--line-700)] p-4">
           <div className="flex items-center justify-between">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 text-[var(--ink-100)] hover:text-[var(--gold)] transition-colors pointer-events-auto"
+              className="p-2 text-[var(--ink-100)] hover:text-[var(--gold)] transition-colors"
               data-testid="mobile-sidebar-toggle"
             >
               {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -139,7 +125,7 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
       )}
 
       {/* Desktop Sidebar */}
-      <div className={`${isMobile ? 'hidden' : `${desktopSidebarCollapsed ? 'w-16' : 'w-64'} bg-[var(--bg-850)] border-r border-[var(--line-700)] flex flex-col fixed h-full z-50 transition-all duration-300 ease-in-out pointer-events-auto`}`}>
+      <div className={`${isMobile ? 'hidden' : `${desktopSidebarCollapsed ? 'w-16' : 'w-64'} bg-[var(--bg-850)] border-r border-[var(--line-700)] flex flex-col fixed h-full z-30 transition-all duration-300 ease-in-out`}`}>
         {/* Desktop Sidebar Header */}
         {!isMobile && (
           <div className="p-6 border-b border-[var(--line-700)] relative">
@@ -157,7 +143,7 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
             {/* Desktop Toggle Button */}
             <button
               onClick={() => setDesktopSidebarCollapsed(!desktopSidebarCollapsed)}
-              className="absolute -right-3 top-1/2 transform -translate-y-1/2 bg-[var(--bg-850)] border border-[var(--line-700)] rounded-full p-1.5 text-[var(--ink-300)] hover:text-[var(--gold)] hover:bg-[var(--bg-800)] transition-all duration-200 shadow-lg z-60 pointer-events-auto"
+              className="absolute -right-3 top-1/2 transform -translate-y-1/2 bg-[var(--bg-850)] border border-[var(--line-700)] rounded-full p-1.5 text-[var(--ink-300)] hover:text-[var(--gold)] hover:bg-[var(--bg-800)] transition-all duration-200 shadow-lg z-10"
               data-testid="desktop-sidebar-toggle"
               title={desktopSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -172,19 +158,16 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
 
         {/* Desktop Sidebar Navigation */}
         {!isMobile && (
-          <nav id="desktop-sidebar-nav" className="flex-1 py-4 overflow-y-auto pointer-events-auto">
+          <nav id="desktop-sidebar-nav" className="flex-1 py-4 overflow-y-auto">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.id === activeSection;
-              return item.href ? (
+              return (
                 <Link
                   key={item.id}
                   to={item.href}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    setDesktopSidebarCollapsed(false);
-                  }}
-                  className={`sidebar-nav-link flex items-center ${desktopSidebarCollapsed ? 'px-4 justify-center' : 'px-6'} py-3 text-sm font-medium transition-all duration-200 relative group cursor-pointer pointer-events-auto hover:bg-[var(--bg-800)] hover:text-[var(--gold)] relative z-60 ${
+                  onClick={() => setActiveSection(item.id)}
+                  className={`sidebar-nav-link flex items-center ${desktopSidebarCollapsed ? 'px-4 justify-center' : 'px-6'} py-3 text-sm font-medium transition-all duration-200 relative group ${
                     isActive
                       ? 'text-[var(--gold)] border-r-2 border-[var(--gold)] bg-[var(--bg-800)]'
                       : 'text-[var(--ink-300)]'
@@ -199,28 +182,6 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
                     <span className="transition-opacity duration-200">{item.label}</span>
                   )}
                 </Link>
-              ) : (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    if (item.onClick) item.onClick();
-                  }}
-                  className={`sidebar-nav-link flex items-center ${desktopSidebarCollapsed ? 'px-4 justify-center' : 'px-6'} py-3 text-sm font-medium transition-all duration-200 relative group w-full text-left cursor-pointer pointer-events-auto hover:bg-[var(--bg-800)] hover:text-[var(--gold)] relative z-60 ${
-                    isActive
-                      ? 'text-[var(--gold)] border-r-2 border-[var(--gold)] bg-[var(--bg-800)]'
-                      : 'text-[var(--ink-300)]'
-                  }`}
-                  data-testid={`sidebar-${item.id}`}
-                  title={desktopSidebarCollapsed ? item.label : ''}
-                >
-                  <Icon className={`w-5 h-5 ${desktopSidebarCollapsed ? '' : 'mr-3'} transition-colors ${
-                    isActive ? 'text-[var(--gold)]' : 'text-[var(--ink-300)] group-hover:text-[var(--gold)]'
-                  }`} />
-                  {!desktopSidebarCollapsed && (
-                    <span className="transition-opacity duration-200">{item.label}</span>
-                  )}
-                </button>
               );
             })}
           </nav>
@@ -228,10 +189,10 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
 
         {/* Desktop Sidebar Footer */}
         {!isMobile && (
-          <div className="p-6 border-t border-[var(--line-700)] pointer-events-auto">
+          <div className="p-6 border-t border-[var(--line-700)]">
             <Link
               to="/family/referrals"
-              className={`flex items-center text-sm font-medium text-[#2ECC71] hover:text-[var(--gold)] transition-colors group cursor-pointer pointer-events-auto ${
+              className={`flex items-center text-sm font-medium text-[#2ECC71] hover:text-[var(--gold)] transition-colors group ${
                 desktopSidebarCollapsed ? 'justify-center' : ''
               }`}
               title={desktopSidebarCollapsed ? 'Refer & earn' : ''}
@@ -247,14 +208,14 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
 
       {/* Mobile Sidebar Overlay */}
       {isMobile && sidebarOpen && (
-        <div className="fixed inset-0 z-45 bg-black bg-opacity-50 backdrop-blur-sm pointer-events-auto" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 z-40 bg-black bg-opacity-50 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Mobile Sidebar */}
       {isMobile && (
         <div
           id="mobile-sidebar"
-          className={`fixed top-0 left-0 h-full w-80 bg-[var(--bg-850)] border-r border-[var(--line-700)] z-50 transform transition-transform duration-300 ease-in-out pointer-events-auto ${
+          className={`fixed top-0 left-0 h-full w-80 bg-[var(--bg-850)] border-r border-[var(--line-700)] z-50 transform transition-transform duration-300 ease-in-out ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -269,20 +230,19 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
           </div>
 
           {/* Mobile Sidebar Navigation */}
-          <nav id="mobile-sidebar-nav" className="flex-1 py-4 overflow-y-auto max-h-[calc(100vh-200px)] pointer-events-auto">
+          <nav id="mobile-sidebar-nav" className="flex-1 py-4 overflow-y-auto max-h-[calc(100vh-200px)]">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.id === activeSection;
-              return item.href ? (
+              return (
                 <Link
                   key={item.id}
                   to={item.href}
                   onClick={() => {
                     setActiveSection(item.id);
-                    setDesktopSidebarCollapsed(false);
                     setSidebarOpen(false); // Close sidebar on mobile after selection
                   }}
-                  className={`sidebar-nav-link flex items-center px-6 py-4 text-sm font-medium transition-all duration-200 relative group touch-manipulation cursor-pointer pointer-events-auto hover:bg-[var(--bg-800)] hover:text-[var(--gold)] relative z-60 ${
+                  className={`sidebar-nav-link flex items-center px-6 py-4 text-sm font-medium transition-all duration-200 relative group touch-manipulation ${
                     isActive
                       ? 'text-[var(--gold)] border-r-2 border-[var(--gold)] bg-[var(--bg-800)]'
                       : 'text-[var(--ink-300)]'
@@ -294,41 +254,16 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
                   }`} />
                   {item.label}
                 </Link>
-              ) : (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    if (item.id === 'inbox') {
-                      setIsLeftSidebarOpen(true);
-                    } else {
-                      setDesktopSidebarCollapsed(false);
-                    }
-                    setSidebarOpen(false); // Close sidebar on mobile after selection
-                    if (item.onClick) item.onClick();
-                  }}
-                  className={`sidebar-nav-link flex items-center px-6 py-4 text-sm font-medium transition-all duration-200 relative group touch-manipulation w-full text-left cursor-pointer pointer-events-auto hover:bg-[var(--bg-800)] hover:text-[var(--gold)] relative z-60 ${
-                    isActive
-                      ? 'text-[var(--gold)] border-r-2 border-[var(--gold)] bg-[var(--bg-800)]'
-                      : 'text-[var(--ink-300)]'
-                  }`}
-                  data-testid={`mobile-sidebar-${item.id}`}
-                >
-                  <Icon className={`w-6 h-6 mr-4 transition-colors ${
-                    isActive ? 'text-[var(--gold)]' : 'text-[var(--ink-300)] group-hover:text-[var(--gold)]'
-                  }`} />
-                  {item.label}
-                </button>
               );
             })}
           </nav>
 
           {/* Mobile Sidebar Footer */}
-          <div className="p-6 border-t border-[var(--line-700)] pointer-events-auto">
+          <div className="p-6 border-t border-[var(--line-700)]">
             <Link
               to="/family/referrals"
               onClick={() => setSidebarOpen(false)}
-              className="flex items-center text-sm font-medium text-[#2ECC71] hover:text-[var(--gold)] transition-colors group touch-manipulation cursor-pointer pointer-events-auto"
+              className="flex items-center text-sm font-medium text-[#2ECC71] hover:text-[var(--gold)] transition-colors group touch-manipulation"
             >
               <DollarSign className="w-5 h-5 mr-3 group-hover:text-[#D4AF37]" />
               Refer & earn
@@ -338,7 +273,7 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
       )}
 
       {/* Main Content */}
-      <div className={`flex-1 transition-all duration-300 ease-in-out relative z-10 pointer-events-auto ${
+      <div className={`flex-1 transition-all duration-300 ease-in-out ${
         isMobile 
           ? 'pt-16' 
           : desktopSidebarCollapsed 
@@ -346,24 +281,6 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
             : 'ml-64'
       }`}>
         {children}
-      </div>
-
-      {/* SimpleLeftSidebar for Inbox */}
-      <div className={`fixed inset-y-0 z-50 ${isLeftSidebarOpen ? 'block' : 'hidden'} ${isMobile ? 'left-0' : (desktopSidebarCollapsed ? 'left-16' : 'left-64')}`}>
-        <SimpleLeftSidebar
-          isVisible={isLeftSidebarOpen}
-          documents={documents}
-          onClose={() => setIsLeftSidebarOpen(false)}
-          onDocumentSelect={(doc) => {
-            console.log('Document selected:', doc);
-          }}
-          onAnalyzeDocument={(doc) => {
-            console.log('Analyze document:', doc);
-          }}
-          onShowDetails={(doc) => {
-            console.log('Show details:', doc);
-          }}
-        />
       </div>
     </div>
   );
